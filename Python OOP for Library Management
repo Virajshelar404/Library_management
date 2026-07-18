@@ -1,0 +1,164 @@
+class Book:
+    def __init__(self, title, author):
+        self.title = title
+        self.author = author
+        self.available = True
+
+    def display(self):
+        if self.available:
+            status = "Available"
+        else:
+            status = "Borrowed"
+
+        print("Title:", self.title,
+              "| Author:", self.author,
+              "| Status:", status)
+
+
+class Patron:
+    def __init__(self, name):
+        self.name = name
+        self.borrowed_books = []
+
+    def display(self):
+        print("\nPatron:", self.name)
+
+        if self.borrowed_books:
+            print("Borrowed Books:")
+            for book in self.borrowed_books:
+                print("-", book.title)
+        else:
+            print("No books borrowed.")
+
+
+class Library:
+    def __init__(self):
+        self.books = []
+        self.patrons = []
+
+    def add_book(self, title, author):
+        book = Book(title, author)
+        self.books.append(book)
+        print("Book added successfully.")
+
+    def register_patron(self, name):
+        patron = Patron(name)
+        self.patrons.append(patron)
+        print("Patron registered successfully.")
+
+    def show_books(self):
+        print("\n--- Library Books ---")
+
+        if not self.books:
+            print("No books in the library.")
+        else:
+            for book in self.books:
+                book.display()
+
+    def show_patrons(self):
+        print("\n--- Registered Patrons ---")
+
+        if not self.patrons:
+            print("No patrons registered.")
+        else:
+            for patron in self.patrons:
+                patron.display()
+
+    def borrow_book(self, patron_name, book_title):
+        patron = None
+        book = None
+
+        # Find patron
+        for p in self.patrons:
+            if p.name == patron_name:
+                patron = p
+                break
+
+        # Find book
+        for b in self.books:
+            if b.title == book_title:
+                book = b
+                break
+
+        if patron is None:
+            print("Patron not found.")
+
+        elif book is None:
+            print("Book not found.")
+
+        elif book.available:
+            book.available = False
+            patron.borrowed_books.append(book)
+            print(patron_name, "borrowed", book_title)
+
+        else:
+            print("Book is not available.")
+
+    def return_book(self, patron_name, book_title):
+        patron = None
+
+        # Find patron
+        for p in self.patrons:
+            if p.name == patron_name:
+                patron = p
+                break
+
+        if patron is None:
+            print("Patron not found.")
+            return
+
+        # Check if patron borrowed the book
+        for book in patron.borrowed_books:
+            if book.title == book_title:
+                book.available = True
+                patron.borrowed_books.remove(book)
+                print(patron_name, "returned", book_title)
+                return
+
+        print("Book not borrowed by this patron.")
+
+
+# Create Library Object
+library = Library()
+
+# Main Program Loop
+while True:
+    print("\n===== LIBRARY MANAGEMENT SYSTEM =====")
+    print("1. Add Book")
+    print("2. Register Patron")
+    print("3. View Books & Patrons")
+    print("4. Borrow Book")
+    print("5. Return Book")
+    print("6. Exit")
+
+    choice = input("Enter your choice: ")
+
+    if choice == "1":
+        title = input("Enter book title: ")
+        author = input("Enter author name: ")
+        library.add_book(title, author)
+
+    elif choice == "2":
+        name = input("Enter patron name: ")
+        library.register_patron(name)
+
+    elif choice == "3":
+        library.show_books()
+        library.show_patrons()
+
+    elif choice == "4":
+        patron_name = input("Enter patron name: ")
+        book_title = input("Enter book title: ")
+        library.borrow_book(patron_name, book_title)
+
+    elif choice == "5":
+        patron_name = input("Enter patron name: ")
+        book_title = input("Enter book title: ")
+        library.return_book(patron_name, book_title)
+
+    elif choice == "6":
+        print("Exiting Library Management System.")
+        break
+
+    else:
+        print("Invalid choice. Please try again.")
